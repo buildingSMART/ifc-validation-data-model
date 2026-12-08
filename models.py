@@ -1088,7 +1088,7 @@ class ValidationTask(TimestampedBaseModel, IdObfuscator):
         """
         The type of an Validation Task.
         """
-        MAGIC_AND_CLAMAV    = 'MAGIC_AND_CLAMAV', 'File magic and anti-virus checks'
+        MAGIC_AND_CLAMAV    = 'MAGIC_AND_CLAMAV', 'File magic and anti-virus checks',
         SYNTAX              = 'SYNTAX', 'STEP Physical File Syntax'
         HEADER_SYNTAX       = 'HEADER_SYNTAX', 'STEP Physical File Syntax (HEADER section)'
         SCHEMA              = 'SCHEMA', 'Schema (EXPRESS language)'
