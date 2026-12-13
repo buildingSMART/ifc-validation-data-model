@@ -12,6 +12,21 @@ Django app and model for IFC Validation Service entities
 - Validation Task
 - Validation Outcome
 
+## Size limit of outcome values
+
+`ValidationOutcome.expected` and `ValidationOutcome.observed` are limited in size when they are
+written (`BoundedJSONField` in `models.py`, rules in `outcome_limits.py`). This holds for every
+writer: `save()`, `create()`, `bulk_create()` and `update()`.
+
+- A `value` or `oneOf` list keeps its first items and gets `"total": <original length>`.
+- Any other list keeps its first items, followed by `"… and N more (shortened when stored)"`.
+- A text keeps its first characters, followed by `"… [shortened when stored: N characters]"`.
+- Values within the limits, numbers, booleans and `null` are stored unchanged.
+
+The limits are settings with an environment variable of the same name:
+`OUTCOME_MAX_LIST_ITEMS` (default 50) and `OUTCOME_MAX_FIELD_CHARS` (default 4000). Rows that were
+stored before this limit existed are not changed.
+
 ## How to run?
 
 ### Initial run
