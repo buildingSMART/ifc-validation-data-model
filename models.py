@@ -1757,6 +1757,12 @@ class ValidationOutcome(TimestampedBaseModel, IdObfuscator):
         help_text="Observed value(s) for the Validation Outcome. Long values are shortened when stored: a list keeps its first items next to a 'total', a text ends with '… [shortened when stored: N characters]'."
     )
 
+    omitted_occurrences = models.IntegerField(
+        null=True,
+        blank=True,
+        help_text="Only on a summary row: the number of further occurrences of the same schema error that were not stored."
+    )
+
     class Meta:
         db_table = "ifc_validation_outcome"
         verbose_name = "Validation Outcome"

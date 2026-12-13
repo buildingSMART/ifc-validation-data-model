@@ -27,6 +27,11 @@ The limits are settings with an environment variable of the same name:
 `OUTCOME_MAX_LIST_ITEMS` (default 50) and `OUTCOME_MAX_FIELD_CHARS` (default 4000). Rows that were
 stored before this limit existed are not changed.
 
+`ValidationOutcome.omitted_occurrences` is only set on a summary row. The validate app stores a
+limited number of schema outcomes per attribute and instance type, and one row without an instance
+for the rest; this field holds how many were not stored. To count occurrences, count
+`COALESCE(omitted_occurrences, 1)` instead of rows.
+
 ## How to run?
 
 ### Initial run
