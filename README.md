@@ -19,18 +19,13 @@ written (`BoundedJSONField` in `models.py`, rules in `outcome_limits.py`). This 
 writer: `save()`, `create()`, `bulk_create()` and `update()`.
 
 - A `value` or `oneOf` list keeps its first items and gets `"total": <original length>`.
-- Any other list keeps its first items, followed by `"… and N more (shortened when stored)"`.
-- A text keeps its first characters, followed by `"… [shortened when stored: N characters]"`.
+- Any other list keeps its first items, followed by `"… and N more"`.
+- A text keeps its first characters, followed by `"… [shortened: N characters]"`.
 - Values within the limits, numbers, booleans and `null` are stored unchanged.
 
 The limits are settings with an environment variable of the same name:
 `OUTCOME_MAX_LIST_ITEMS` (default 50) and `OUTCOME_MAX_FIELD_CHARS` (default 4000). Rows that were
 stored before this limit existed are not changed.
-
-`ValidationOutcome.omitted_occurrences` is only set on a summary row. The validate app stores a
-limited number of schema outcomes per attribute and instance type, and one row without an instance
-for the rest; this field holds how many were not stored. To count occurrences, count
-`COALESCE(omitted_occurrences, 1)` instead of rows.
 
 ## How to run?
 

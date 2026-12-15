@@ -1748,19 +1748,13 @@ class ValidationOutcome(TimestampedBaseModel, IdObfuscator):
     expected = BoundedJSONField(
         null=True,
         blank=True,
-        help_text="Expected value(s) for the Validation Outcome. Long values are shortened when stored: a list keeps its first items next to a 'total', a text ends with '… [shortened when stored: N characters]'."
+        help_text="Expected value(s) for the Validation Outcome. Long values are shortened when stored: a list keeps its first items next to a 'total', a text ends with '… [shortened: N characters]'."
     )
 
     observed = BoundedJSONField(
         null=True,
         blank=True,
-        help_text="Observed value(s) for the Validation Outcome. Long values are shortened when stored: a list keeps its first items next to a 'total', a text ends with '… [shortened when stored: N characters]'."
-    )
-
-    omitted_occurrences = models.IntegerField(
-        null=True,
-        blank=True,
-        help_text="Only on a summary row: the number of further occurrences of the same schema error that were not stored."
+        help_text="Observed value(s) for the Validation Outcome. Long values are shortened when stored: a list keeps its first items next to a 'total', a text ends with '… [shortened: N characters]'."
     )
 
     class Meta:

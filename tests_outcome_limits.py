@@ -16,8 +16,8 @@ def instances(count, entity="IfcFace"):
     return [f"{entity}(#{i})" for i in range(count)]
 
 
-def cut(text, reason="when stored"):
-    marker = f"… [shortened {reason}: {len(text):,} characters]"
+def cut(text):
+    marker = f"… [shortened: {len(text):,} characters]"
     return text[:CHARS - len(marker)] + marker
 
 
@@ -46,9 +46,9 @@ class LimitOutcomeValueTestCase(SimpleTestCase):
         self.assertEqual(self.limited({"value": instances(60), "total": 100000}), {"value": instances(ITEMS), "total": 100000})
 
     def test_other_lists_end_with_a_marker(self):
-        self.assertEqual(self.limited(list(range(1000))), [*range(ITEMS - 1), "… and 951 more (shortened when stored)"])
+        self.assertEqual(self.limited(list(range(1000))), [*range(ITEMS - 1), "… and 951 more"])
         self.assertEqual(self.limited({"candidates": [list(range(60)), ["a"]]}),
-                         {"candidates": [[*range(ITEMS - 1), "… and 11 more (shortened when stored)"], ["a"]]})
+                         {"candidates": [[*range(ITEMS - 1), "… and 11 more"], ["a"]]})
 
     def test_long_text_keeps_its_start(self):
         message = "On instance:\n" + "#1=IfcWall('guid',$,$);" * 2000
@@ -62,14 +62,13 @@ class LimitOutcomeValueTestCase(SimpleTestCase):
                 self.assertIsInstance(limited, str)
                 self.assertTrue(is_shortened(limited))
 
-    def test_wording_for_a_view(self):
-        self.assertEqual(limit_outcome_value("a" * 5000, ITEMS, CHARS, reason="in this view"), cut("a" * 5000, "in this view"))
+    def test_limiting_twice_changes_nothing(self):
         stored = limit_outcome_value("a" * 5000, ITEMS, CHARS)
-        self.assertIs(limit_outcome_value(stored, ITEMS, CHARS, reason="in this view"), stored)
+        self.assertEqual(stored, cut("a" * 5000))
+        self.assertIs(limit_outcome_value(stored, ITEMS, CHARS), stored)
 
     def test_is_shortened(self):
         self.assertTrue(is_shortened(cut("x" * 5000)))
-        self.assertTrue(is_shortened(cut("x" * 5000, "in this view")))
         for value in ("x" * 5000, "short", None, {"value": ["a"], "total": 3}):
             self.assertFalse(is_shortened(value))
 
@@ -99,7 +98,7 @@ class BoundedJSONFieldTestCase(TestCase):
         ValidationOutcome.objects.bulk_create([self.outcome(observed="b" * 50000), self.outcome(observed="short")])
         ValidationOutcome.objects.filter(observed="short").update(observed=list(range(100)))
         self.assertEqual(self.stored(), [cut("m" * 50000), {"value": instances(ITEMS), "total": 12345}, cut("b" * 50000),
-                                         [*range(ITEMS - 1), "… and 51 more (shortened when stored)"]])
+                                         [*range(ITEMS - 1), "… and 51 more"]])
 
     def test_small_values_and_lookups_are_unchanged(self):
         values = [None, "Nonexistent", 3, True, {"entity": "IfcFace", "count": 1234}, {"value": "Body"}, [1, 2]]

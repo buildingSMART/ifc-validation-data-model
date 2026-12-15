@@ -22,12 +22,12 @@ class Migration(migrations.Migration):
                 migrations.AlterField(
                     model_name='validationoutcome',
                     name='expected',
-                    field=apps.ifc_validation_models.models.BoundedJSONField(blank=True, help_text="Expected value(s) for the Validation Outcome. Long values are shortened when stored: a list keeps its first items next to a 'total', a text ends with '… [shortened when stored: N characters]'.", null=True),
+                    field=apps.ifc_validation_models.models.BoundedJSONField(blank=True, help_text="Expected value(s) for the Validation Outcome. Long values are shortened when stored: a list keeps its first items next to a 'total', a text ends with '… [shortened: N characters]'.", null=True),
                 ),
                 migrations.AlterField(
                     model_name='validationoutcome',
                     name='observed',
-                    field=apps.ifc_validation_models.models.BoundedJSONField(blank=True, help_text="Observed value(s) for the Validation Outcome. Long values are shortened when stored: a list keeps its first items next to a 'total', a text ends with '… [shortened when stored: N characters]'.", null=True),
+                    field=apps.ifc_validation_models.models.BoundedJSONField(blank=True, help_text="Observed value(s) for the Validation Outcome. Long values are shortened when stored: a list keeps its first items next to a 'total', a text ends with '… [shortened: N characters]'.", null=True),
                 ),
             ],
         ),
