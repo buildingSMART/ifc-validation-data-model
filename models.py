@@ -2,6 +2,7 @@ from dataclasses import dataclass
 from enum import Enum
 import bisect
 import functools
+import logging
 import operator
 import os
 import threading
@@ -14,6 +15,9 @@ from django.core.exceptions import ImproperlyConfigured, ValidationError
 from django.utils import timezone
 from django.contrib.auth.models import User
 from .languages import split_language
+from .outcome_limits import limit_outcome_value
+
+logger = logging.getLogger(__name__)
 
 local = threading.local()
 
@@ -55,6 +59,23 @@ class SanitizedCharField(models.CharField):
         if value is not None:
             value = value.replace('\x00', '')
         return value
+
+
+class BoundedJSONField(models.JSONField):
+    """
+    A JSONField that shortens a long value when it is written (save, create, bulk_create, update).
+    The rules are in outcome_limits.limit_outcome_value(), the limits in settings.py.
+    """
+
+    def get_prep_value(self, value):
+        # imported here: settings.py creates MEDIA_ROOT on import, which reading the models does not need
+        from .settings import OUTCOME_MAX_FIELD_CHARS, OUTCOME_MAX_LIST_ITEMS
+
+        value = super().get_prep_value(value)
+        limited = limit_outcome_value(value, OUTCOME_MAX_LIST_ITEMS, OUTCOME_MAX_FIELD_CHARS)
+        if limited is not value:
+            logger.info("Outcome value shortened when stored: field=%s", self.name)
+        return limited
 
 
 class SoftDeletableModel(models.Model):
@@ -1724,16 +1745,16 @@ class ValidationOutcome(TimestampedBaseModel, IdObfuscator):
         help_text="Code representing the Validation Outcome.",
     )
 
-    expected = models.JSONField(
+    expected = BoundedJSONField(
         null=True,
         blank=True,
-        help_text="Expected value(s) for the Validation Outcome."
+        help_text="Expected value(s) for the Validation Outcome. Long values are shortened when stored: a list keeps its first items next to a 'total', a text ends with '… [shortened: N characters]'."
     )
 
-    observed = models.JSONField(
+    observed = BoundedJSONField(
         null=True,
         blank=True,
-        help_text="Observed value(s) for the Validation Outcome."
+        help_text="Observed value(s) for the Validation Outcome. Long values are shortened when stored: a list keeps its first items next to a 'total', a text ends with '… [shortened: N characters]'."
     )
 
     class Meta:
